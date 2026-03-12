@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>데스크 - 접수 현황</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
+.top{background:#1e293b;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #334155}
+.top-l{display:flex;align-items:center;gap:10px}
+.dot{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.ttl{font-size:15px;font-weight:700;color:#f1f5f9}
+.clinic{font-size:11px;color:#64748b}
+.top-r{display:flex;align-items:center;gap:12px;font-size:13px;color:#94a3b8}
+.badge{background:#2563eb;color:#fff;font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px}
+.tabs{display:flex;background:#1e293b;border-bottom:1px solid #334155;padding:0 20px}
+.tab{padding:9px 18px;font-size:13px;font-weight:600;font-family:inherit;color:#64748b;background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;transition:all .15s}
+.tab.on{color:#60a5fa;border-bottom-color:#2563eb}
+.pane{display:none}.pane.on{display:block}
+.main{padding:18px 20px}
+.slabel{font-size:10px;font-weight:700;letter-spacing:.1em;color:#64748b;text-transform:uppercase;margin-bottom:10px}
+.list{display:flex;flex-direction:column;gap:8px}
+.empty{text-align:center;padding:48px 20px;color:#475569;font-size:14px}
+.eic{font-size:32px;margin-bottom:8px}
+.card{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.card.new{animation:fin .3s ease}
+@keyframes fin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.card.done{opacity:.35;border-color:#1e293b}
+.num{font-size:20px;font-weight:700;color:#2563eb;min-width:28px;text-align:center}
+.card.done .num{color:#475569}
+.info{flex:1}
+.nrow{display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap}
+.pname{font-size:16px;font-weight:700;color:#f1f5f9}
+.tag{font-size:10px;padding:2px 7px;border-radius:5px;font-weight:600}
+.ta{background:#1d4ed8;color:#bfdbfe}
+.td{background:#166534;color:#bbf7d0}
+.pt{font-size:11px;color:#64748b}
+.pmemo{font-size:12px;color:#94a3b8;line-height:1.5;margin-top:2px}
+.dbtn{background:#22c55e;color:#fff;border:none;border-radius:7px;padding:7px 13px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;transition:background .15s}
+.dbtn:hover{background:#16a34a}
+.dbtn.undo{background:#334155;color:#94a3b8;font-weight:400}
+.divider{border:none;border-top:1px solid #1e293b;margin:16px 0 12px}
+.preview{width:100%;height:calc(100vh - 108px);border:none;background:#f5f7fa}
+.qr-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100vh - 108px);gap:20px;padding:32px}
+.qr-box{background:#fff;border-radius:18px;padding:28px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 4px 24px rgba(0,0,0,.3)}
+.qr-box img{border-radius:6px;display:block}
+.qr-ttl{font-size:14px;font-weight:700;color:#1e293b}
+.qr-url{font-size:13px;color:#1d4ed8;font-weight:700;background:#eff6ff;padding:8px 14px;border-radius:8px;font-family:monospace;word-break:break-all;text-align:center;max-width:300px}
+.qr-copy{background:#2563eb;color:#fff;border:none;border-radius:8px;padding:9px 22px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;transition:background .15s}
+.qr-copy:hover{background:#1d4ed8}
+.qr-desc{font-size:12px;color:#94a3b8;text-align:center;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="top-l">
+    <div class="dot"></div>
+    <div><div class="ttl">접수 현황</div><div class="clinic">고현 서울삼성정형외과</div></div>
+  </div>
+  <div class="top-r">
+    대기 <span class="badge" id="wcount">0</span>
+    <span id="clock"></span>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab on" onclick="tab('desk')">📋 접수 현황</button>
+  <button class="tab" onclick="tab('patient')">📱 환자 화면</button>
+  <button class="tab" onclick="tab('qr')">📲 QR 코드</button>
+</div>
+
+<div class="pane on" id="pane-desk">
+  <div class="main">
+    <div class="slabel">대기 중</div>
+    <div class="list" id="wlist"><div class="empty"><div class="eic">🪑</div>대기 환자 없음</div></div>
+    <hr class="divider">
+    <div class="slabel">처리 완료</div>
+    <div class="list" id="dlist"><div class="empty" style="padding:16px"><div class="eic" style="font-size:20px">—</div></div></div>
+  </div>
+</div>
+
+<div class="pane" id="pane-patient">
+  <iframe class="preview" src="/"></iframe>
+</div>
+
+<div class="pane" id="pane-qr">
+  <div class="qr-wrap">
+    <div class="qr-box">
+      <div class="qr-ttl">📱 환자 접수 QR코드</div>
+      <img id="qrimg" src="/qr.png" width="240" height="240" alt="QR코드" onerror="this.style.opacity='.3'">
+      <div class="qr-url" id="qrurl">로딩 중...</div>
+      <button class="qr-copy" onclick="copyUrl()">📋 주소 복사</button>
+    </div>
+    <div class="qr-desc">환자가 스캔하면 접수 화면으로 바로 연결됩니다<br>📌 인쇄해서 데스크에 비치하세요</div>
+  </div>
+</div>
+
+<script>
+function tab(name) {
+  const names = ['desk','patient','qr'];
+  document.querySelectorAll('.tab').forEach((b,i) => b.classList.toggle('on', names[i]===name));
+  names.forEach(n => document.getElementById('pane-'+n).classList.toggle('on', n===name));
+}
+
+// QR URL - Railway 배포시 현재 도메인 자동 사용
+const BASE = window.location.origin;
+const PATIENT_URL = BASE + '/';
+document.getElementById('qrurl').textContent = PATIENT_URL;
+
+function copyUrl() {
+  navigator.clipboard.writeText(PATIENT_URL).then(() => alert('복사됐어요!'));
+}
+
+function render(id, list, isWaiting) {
+  const el = document.getElementById(id);
+  if (!list.length) {
+    el.innerHTML = isWaiting
+      ? '<div class="empty"><div class="eic">🪑</div>대기 환자 없음</div>'
+      : '<div class="empty" style="padding:16px"><div class="eic" style="font-size:20px">—</div></div>';
+    return;
+  }
+  const emptyEl = el.querySelector('.empty');
+  if (emptyEl) emptyEl.remove();
+  list.forEach((p, i) => {
+    const ex = el.querySelector('[data-id="'+p.id+'"]');
+    if (ex) {
+      ex.querySelector('.num').textContent = isWaiting ? i+1 : '✓';
+      ex.classList.toggle('done', p.status==='done');
+      return;
+    }
+    const c = document.createElement('div');
+    c.className = 'card new'+(p.status==='done'?' done':'');
+    c.dataset.id = p.id;
+    c.innerHTML =
+      '<div class="num">'+(isWaiting?i+1:'✓')+'</div>'+
+      '<div class="info"><div class="nrow">'+
+        '<span class="pname">'+p.name+'</span>'+
+        (p.area?'<span class="tag ta">'+p.area+'</span>':'')+
+        (p.duration?'<span class="tag td">'+p.duration+'</span>':'')+
+        '<span class="pt">'+p.time+'</span>'+
+      '</div>'+(p.symptom?'<div class="pmemo">'+p.symptom+'</div>':'')+
+      '</div>'+
+      (p.status==='waiting'
+        ?'<button class="dbtn" onclick="act('+p.id+`,\'done\')">완료</button>`
+        :`<button class="dbtn undo" onclick="act(`+p.id+`,'undone')">취소</button>`);
+    el.appendChild(c);
+  });
+  el.querySelectorAll('[data-id]').forEach(c => {
+    if (!list.find(p => p.id===Number(c.dataset.id))) c.remove();
+  });
+}
+
+async function act(id, type) {
+  await fetch('/'+type, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id}) });
+  load();
+}
+
+async function load() {
+  try {
+    const data = await (await fetch('/list')).json();
+    const w = data.filter(p=>p.status==='waiting');
+    const d = data.filter(p=>p.status==='done');
+    document.getElementById('wcount').textContent = w.length;
+    render('wlist', w, true);
+    render('dlist', d, false);
+  } catch(e) {}
+}
+
+setInterval(() => {
+  document.getElementById('clock').textContent = new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}, 1000);
+document.getElementById('clock').textContent = new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+
+load();
+setInterval(load, 2000);
+</script>
+</body>
+</html>

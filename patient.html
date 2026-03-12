@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>접수</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Noto Sans KR',sans-serif;background:#f5f7fa;min-height:100vh}
+.header{background:#1d4ed8;padding:28px 24px 22px;text-align:center;color:#fff}
+.header small{display:block;font-size:12px;opacity:.75;letter-spacing:.08em;margin-bottom:6px}
+.header h1{font-size:26px;font-weight:900;letter-spacing:-.02em}
+.header p{font-size:13px;opacity:.7;margin-top:6px}
+.body{padding:18px 16px 48px;display:flex;flex-direction:column;gap:14px}
+.card{background:#fff;border-radius:14px;padding:18px 16px;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.label{font-size:12px;font-weight:700;color:#94a3b8;letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px}
+.req{color:#ef4444}
+input[type=text]{width:100%;border:2px solid #e2e8f0;border-radius:10px;padding:15px 16px;font-size:20px;font-weight:700;font-family:inherit;color:#0f172a;background:#f8fafc;-webkit-appearance:none;transition:border-color .2s}
+input[type=text]:focus{outline:none;border-color:#2563eb;background:#fff}
+input::placeholder{color:#cbd5e1;font-weight:400}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.btn{border:2px solid #e2e8f0;border-radius:10px;padding:14px 6px;font-size:14px;font-weight:500;font-family:inherit;background:#f8fafc;color:#334155;cursor:pointer;text-align:center;transition:all .15s;line-height:1.3}
+.btn .ic{display:block;font-size:20px;margin-bottom:3px}
+.btn .sub{display:block;font-size:10px;font-weight:400;color:#94a3b8;margin-top:2px}
+.btn.on{border-color:#2563eb;background:#eff6ff;color:#1d4ed8;font-weight:700}
+.btn.on .sub{color:#93c5fd}
+textarea{width:100%;border:2px solid #e2e8f0;border-radius:10px;padding:14px 16px;font-size:15px;font-family:inherit;color:#0f172a;background:#f8fafc;resize:none;height:100px;line-height:1.7;-webkit-appearance:none;transition:border-color .2s}
+textarea:focus{outline:none;border-color:#2563eb;background:#fff}
+textarea::placeholder{color:#cbd5e1}
+.submit{width:100%;background:#1d4ed8;color:#fff;border:none;border-radius:14px;padding:18px;font-size:17px;font-weight:700;font-family:inherit;cursor:pointer;letter-spacing:.02em;transition:background .2s,transform .1s}
+.submit:active{background:#1e40af;transform:scale(.98)}
+.submit:disabled{background:#93c5fd}
+.done-screen{display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:40px 24px;text-align:center;background:#f5f7fa}
+.done-icon{width:96px;height:96px;background:#dcfce7;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:46px;margin-bottom:22px}
+.done-screen h2{font-size:26px;font-weight:900;color:#0f172a;margin-bottom:10px}
+.done-screen p{font-size:15px;color:#64748b;line-height:1.8}
+.done-card{margin-top:24px;background:#fff;border-radius:14px;padding:18px 24px;box-shadow:0 2px 10px rgba(0,0,0,.07);font-size:14px;color:#475569;line-height:1.8}
+</style>
+</head>
+<body>
+<div id="form">
+  <div class="header">
+    <small>고현 서울삼성정형외과</small>
+    <h1>간편 접수</h1>
+    <p>내용 입력 후 접수하기를 눌러주세요</p>
+  </div>
+  <div class="body">
+    <div class="card">
+      <div class="label">이름 <span class="req">*</span></div>
+      <input type="text" id="name" placeholder="홍길동" autocomplete="off">
+    </div>
+    <div class="card">
+      <div class="label">불편한 부위</div>
+      <div class="grid3">
+        <button class="btn" data-g="area" data-v="목"><span class="ic">🔄</span>목</button>
+        <button class="btn" data-g="area" data-v="어깨"><span class="ic">💪</span>어깨</button>
+        <button class="btn" data-g="area" data-v="팔/팔꿈치"><span class="ic">🦾</span>팔/팔꿈치</button>
+        <button class="btn" data-g="area" data-v="손/손목"><span class="ic">🖐️</span>손/손목</button>
+        <button class="btn" data-g="area" data-v="허리"><span class="ic">🔙</span>허리</button>
+        <button class="btn" data-g="area" data-v="골반"><span class="ic">🦴</span>골반</button>
+        <button class="btn" data-g="area" data-v="무릎"><span class="ic">🦵</span>무릎</button>
+        <button class="btn" data-g="area" data-v="발목/발"><span class="ic">🦶</span>발목/발</button>
+        <button class="btn" data-g="area" data-v="기타"><span class="ic">➕</span>기타</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label">증상 기간</div>
+      <div class="grid2">
+        <button class="btn" data-g="dur" data-v="오늘">오늘<span class="sub">처음 아픔</span></button>
+        <button class="btn" data-g="dur" data-v="2~3일">2~3일<span class="sub">며칠째</span></button>
+        <button class="btn" data-g="dur" data-v="1주일">1주일<span class="sub">일주일쯤</span></button>
+        <button class="btn" data-g="dur" data-v="1달 이상">1달 이상<span class="sub">오래됨</span></button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="label">메모 <span style="color:#cbd5e1;font-weight:400;font-size:10px">선택</span></div>
+      <textarea id="memo" placeholder="예) 계단 내려갈 때 무릎 안쪽이 시큰거려요"></textarea>
+    </div>
+    <button class="submit" id="submitBtn" onclick="go()">접수하기 →</button>
+  </div>
+</div>
+<div class="done-screen" id="done">
+  <div class="done-icon">✅</div>
+  <h2>접수 완료!</h2>
+  <p>잠시 후 데스크에서<br>호명해 드릴게요.</p>
+  <div class="done-card">편안히 앉아서 기다려 주세요 😊<br>번호표는 필요 없어요.</div>
+</div>
+<script>
+const sel = {};
+document.querySelectorAll('.btn[data-g]').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.btn[data-g="'+b.dataset.g+'"]').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    sel[b.dataset.g] = b.dataset.v;
+  };
+});
+async function go() {
+  const name = document.getElementById('name').value.trim();
+  if (!name) { alert('이름을 입력해 주세요.'); return; }
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = '접수 중...';
+  try {
+    const r = await fetch('/submit', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ name, area: sel.area||'', duration: sel.dur||'', symptom: document.getElementById('memo').value.trim() })
+    });
+    if ((await r.json()).ok) {
+      document.getElementById('form').style.display = 'none';
+      document.getElementById('done').style.display = 'flex';
+    }
+  } catch(e) {
+    alert('연결 실패. 잠시 후 다시 시도해 주세요.');
+    btn.disabled = false; btn.textContent = '접수하기 →';
+  }
+}
+</script>
+</body>
+</html>
