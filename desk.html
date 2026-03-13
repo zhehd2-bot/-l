@@ -90,7 +90,7 @@ body{font-family:'Noto Sans KR',sans-serif;background:#0f172a;color:#e2e8f0;min-
   <div class="qr-wrap">
     <div class="qr-box">
       <div class="qr-ttl">📱 환자 접수 QR코드</div>
-      <img id="qrimg" src="/qr.png" width="240" height="240" alt="QR코드" onerror="this.style.opacity='.3'">
+      <canvas id="qrcanvas"></canvas>
       <div class="qr-url" id="qrurl">로딩 중...</div>
       <button class="qr-copy" onclick="copyUrl()">📋 주소 복사</button>
     </div>
@@ -105,7 +105,6 @@ function tab(name) {
   names.forEach(n => document.getElementById('pane-'+n).classList.toggle('on', n===name));
 }
 
-// QR URL - Railway 배포시 현재 도메인 자동 사용
 const BASE = window.location.origin;
 const PATIENT_URL = BASE + '/';
 document.getElementById('qrurl').textContent = PATIENT_URL;
@@ -113,6 +112,21 @@ document.getElementById('qrurl').textContent = PATIENT_URL;
 function copyUrl() {
   navigator.clipboard.writeText(PATIENT_URL).then(() => alert('복사됐어요!'));
 }
+
+// QR 브라우저 직접 생성
+function drawQR(url) {
+  const s = document.createElement('script');
+  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+  s.onload = () => {
+    const canvas = document.getElementById('qrcanvas');
+    canvas.style.display = 'none';
+    const div = document.createElement('div');
+    canvas.parentNode.insertBefore(div, canvas);
+    new QRCode(div, { text: url, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M });
+  };
+  document.head.appendChild(s);
+}
+drawQR(PATIENT_URL);
 
 function render(id, list, isWaiting) {
   const el = document.getElementById(id);
