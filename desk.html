@@ -4,61 +4,83 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>데스크 - 접수 현황</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Noto Sans KR',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh}
-.top{background:#1e293b;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #334155}
+body{font-family:'Noto Sans KR',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;font-size:14px}
+.top{background:#1e293b;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #334155;position:sticky;top:0;z-index:100}
 .top-l{display:flex;align-items:center;gap:10px}
-.dot{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:blink 1.5s infinite}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
-.ttl{font-size:15px;font-weight:700;color:#f1f5f9}
-.clinic{font-size:11px;color:#64748b}
-.top-r{display:flex;align-items:center;gap:12px;font-size:13px;color:#94a3b8}
-.badge{background:#2563eb;color:#fff;font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px}
-.tabs{display:flex;background:#1e293b;border-bottom:1px solid #334155;padding:0 20px}
-.tab{padding:9px 18px;font-size:13px;font-weight:600;font-family:inherit;color:#64748b;background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;transition:all .15s}
-.tab.on{color:#60a5fa;border-bottom-color:#2563eb}
+.dot{width:9px;height:9px;border-radius:50%;background:#22c55e;animation:blink 1.5s infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.ttl{font-size:16px;font-weight:700;color:#f1f5f9}
+.clinic{font-size:11px;color:#64748b;margin-top:1px}
+.top-r{display:flex;align-items:center;gap:14px;font-size:13px;color:#94a3b8}
+.badge{background:#2563eb;color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:20px;min-width:28px;text-align:center}
+.tabs{display:flex;background:#1e293b;border-bottom:1px solid #334155;padding:0 24px;gap:4px}
+.tab{padding:10px 20px;font-size:13px;font-weight:600;font-family:inherit;color:#64748b;background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;transition:all .15s}
+.tab.on{color:#60a5fa;border-bottom-color:#3b82f6}
 .pane{display:none}.pane.on{display:block}
-.main{padding:18px 20px}
-.slabel{font-size:10px;font-weight:700;letter-spacing:.1em;color:#64748b;text-transform:uppercase;margin-bottom:10px}
-.list{display:flex;flex-direction:column;gap:8px}
-.empty{text-align:center;padding:48px 20px;color:#475569;font-size:14px}
-.eic{font-size:32px;margin-bottom:8px}
-.card{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:12px}
-.card.new{animation:fin .3s ease}
-@keyframes fin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
-.card.done{opacity:.35;border-color:#1e293b}
-.num{font-size:20px;font-weight:700;color:#2563eb;min-width:28px;text-align:center}
-.card.done .num{color:#475569}
-.info{flex:1}
-.nrow{display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap}
-.pname{font-size:16px;font-weight:700;color:#f1f5f9}
-.tag{font-size:10px;padding:2px 7px;border-radius:5px;font-weight:600}
-.ta{background:#1d4ed8;color:#bfdbfe}
-.td{background:#166534;color:#bbf7d0}
-.pt{font-size:11px;color:#64748b}
-.pmemo{font-size:12px;color:#94a3b8;line-height:1.5;margin-top:2px}
-.dbtn{background:#22c55e;color:#fff;border:none;border-radius:7px;padding:7px 13px;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;transition:background .15s}
-.dbtn:hover{background:#16a34a}
-.dbtn.undo{background:#334155;color:#94a3b8;font-weight:400}
-.divider{border:none;border-top:1px solid #1e293b;margin:16px 0 12px}
-.preview{width:100%;height:calc(100vh - 108px);border:none;background:#f5f7fa}
+
+/* 접수 현황 */
+.main{padding:20px 24px 40px;max-width:900px;margin:0 auto}
+.section-title{font-size:11px;font-weight:700;letter-spacing:.12em;color:#64748b;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.section-title span{background:#334155;color:#94a3b8;font-size:10px;padding:2px 8px;border-radius:10px}
+.list{display:flex;flex-direction:column;gap:8px;margin-bottom:24px}
+.empty{text-align:center;padding:36px 20px;color:#475569;font-size:13px}
+.eic{font-size:28px;margin-bottom:6px}
+
+.card{background:#1e293b;border:1px solid #2d3f55;border-radius:12px;padding:16px 18px;display:flex;align-items:flex-start;gap:14px;transition:opacity .2s}
+.card.done{opacity:.3}
+.card.new{animation:slideIn .25s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+
+.num{font-size:22px;font-weight:700;color:#3b82f6;min-width:32px;text-align:center;padding-top:2px;flex-shrink:0}
+.card.done .num{color:#475569;font-size:16px}
+
+.info{flex:1;min-width:0}
+.name-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.pname{font-size:18px;font-weight:700;color:#f1f5f9}
+.tag{font-size:11px;padding:3px 9px;border-radius:6px;font-weight:600;flex-shrink:0}
+.tag-area{background:#1e3a8a;color:#93c5fd}
+.tag-dur{background:#14532d;color:#86efac}
+.ptime{font-size:11px;color:#475569;margin-left:auto;flex-shrink:0}
+
+.memo{font-size:13px;color:#94a3b8;line-height:1.6;margin-top:4px;background:#0f172a;border-radius:8px;padding:8px 12px;display:flex;align-items:flex-start;gap:8px}
+.memo-text{flex:1;word-break:break-all}
+.copy-btn{background:#334155;color:#94a3b8;border:none;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .15s}
+.copy-btn:hover{background:#3b82f6;color:#fff}
+
+.actions{display:flex;gap:8px;flex-shrink:0;align-items:center}
+.done-btn{background:#22c55e;color:#fff;border:none;border-radius:8px;padding:9px 16px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;transition:background .15s;white-space:nowrap}
+.done-btn:hover{background:#16a34a}
+.undo-btn{background:#334155;color:#64748b;border:none;border-radius:8px;padding:9px 14px;font-size:12px;font-family:inherit;cursor:pointer;transition:background .15s;white-space:nowrap}
+.undo-btn:hover{background:#475569;color:#e2e8f0}
+
+.divider{border:none;border-top:1px solid #1e293b;margin:4px 0 20px}
+
+/* 미리보기 */
+.preview{width:100%;height:calc(100vh - 108px);border:none;background:#f0f4ff}
+
+/* QR */
 .qr-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100vh - 108px);gap:20px;padding:32px}
-.qr-box{background:#fff;border-radius:18px;padding:28px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 4px 24px rgba(0,0,0,.3)}
-.qr-box img{border-radius:6px;display:block}
-.qr-ttl{font-size:14px;font-weight:700;color:#1e293b}
-.qr-url{font-size:13px;color:#1d4ed8;font-weight:700;background:#eff6ff;padding:8px 14px;border-radius:8px;font-family:monospace;word-break:break-all;text-align:center;max-width:300px}
-.qr-copy{background:#2563eb;color:#fff;border:none;border-radius:8px;padding:9px 22px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;transition:background .15s}
+.qr-box{background:#fff;border-radius:20px;padding:32px 36px;display:flex;flex-direction:column;align-items:center;gap:16px;box-shadow:0 8px 40px rgba(0,0,0,.3)}
+.qr-ttl{font-size:15px;font-weight:700;color:#1e293b}
+#qr-img-wrap{padding:12px;background:#fff;border:3px solid #e2e8f0;border-radius:12px}
+.qr-url{font-size:13px;color:#1d4ed8;font-weight:700;background:#eff6ff;padding:10px 16px;border-radius:10px;font-family:monospace;word-break:break-all;text-align:center;max-width:320px}
+.qr-copy{background:#2563eb;color:#fff;border:none;border-radius:10px;padding:11px 28px;font-size:14px;font-weight:700;font-family:inherit;cursor:pointer;transition:background .15s}
 .qr-copy:hover{background:#1d4ed8}
-.qr-desc{font-size:12px;color:#94a3b8;text-align:center;line-height:1.8}
+.qr-desc{font-size:12px;color:#94a3b8;text-align:center;line-height:1.9}
 </style>
 </head>
 <body>
 <div class="top">
   <div class="top-l">
     <div class="dot"></div>
-    <div><div class="ttl">접수 현황</div><div class="clinic">고현 서울삼성정형외과</div></div>
+    <div>
+      <div class="ttl">접수 현황</div>
+      <div class="clinic">고현 서울삼성정형외과</div>
+    </div>
   </div>
   <div class="top-r">
     대기 <span class="badge" id="wcount">0</span>
@@ -74,11 +96,15 @@ body{font-family:'Noto Sans KR',sans-serif;background:#0f172a;color:#e2e8f0;min-
 
 <div class="pane on" id="pane-desk">
   <div class="main">
-    <div class="slabel">대기 중</div>
-    <div class="list" id="wlist"><div class="empty"><div class="eic">🪑</div>대기 환자 없음</div></div>
+    <div class="section-title">대기 중 <span id="w-cnt">0</span></div>
+    <div class="list" id="wlist">
+      <div class="empty"><div class="eic">🪑</div>대기 환자 없음</div>
+    </div>
     <hr class="divider">
-    <div class="slabel">처리 완료</div>
-    <div class="list" id="dlist"><div class="empty" style="padding:16px"><div class="eic" style="font-size:20px">—</div></div></div>
+    <div class="section-title">처리 완료 <span id="d-cnt">0</span></div>
+    <div class="list" id="dlist">
+      <div class="empty" style="padding:16px 20px"><div class="eic" style="font-size:18px">—</div></div>
+    </div>
   </div>
 </div>
 
@@ -90,8 +116,8 @@ body{font-family:'Noto Sans KR',sans-serif;background:#0f172a;color:#e2e8f0;min-
   <div class="qr-wrap">
     <div class="qr-box">
       <div class="qr-ttl">📱 환자 접수 QR코드</div>
-      <canvas id="qrcanvas"></canvas>
-      <div class="qr-url" id="qrurl">로딩 중...</div>
+      <div id="qr-img-wrap"></div>
+      <div class="qr-url" id="qrurl"></div>
       <button class="qr-copy" onclick="copyUrl()">📋 주소 복사</button>
     </div>
     <div class="qr-desc">환자가 스캔하면 접수 화면으로 바로 연결됩니다<br>📌 인쇄해서 데스크에 비치하세요</div>
@@ -99,71 +125,86 @@ body{font-family:'Noto Sans KR',sans-serif;background:#0f172a;color:#e2e8f0;min-
 </div>
 
 <script>
-function tab(name) {
-  const names = ['desk','patient','qr'];
-  document.querySelectorAll('.tab').forEach((b,i) => b.classList.toggle('on', names[i]===name));
-  names.forEach(n => document.getElementById('pane-'+n).classList.toggle('on', n===name));
-}
-
-const BASE = window.location.origin;
-const PATIENT_URL = BASE + '/';
+// QR 생성
+const PATIENT_URL = window.location.origin + '/';
 document.getElementById('qrurl').textContent = PATIENT_URL;
+new QRCode(document.getElementById('qr-img-wrap'), {
+  text: PATIENT_URL,
+  width: 260,
+  height: 260,
+  colorDark: '#000000',
+  colorLight: '#ffffff',
+  correctLevel: QRCode.CorrectLevel.H
+});
 
 function copyUrl() {
   navigator.clipboard.writeText(PATIENT_URL).then(() => alert('복사됐어요!'));
 }
 
-// QR 브라우저 직접 생성
-function drawQR(url) {
-  const s = document.createElement('script');
-  s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
-  s.onload = () => {
-    const canvas = document.getElementById('qrcanvas');
-    canvas.style.display = 'none';
-    const div = document.createElement('div');
-    canvas.parentNode.insertBefore(div, canvas);
-    new QRCode(div, { text: url, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M });
-  };
-  document.head.appendChild(s);
+function tab(name) {
+  ['desk','patient','qr'].forEach((n,i) => {
+    document.querySelectorAll('.tab')[i].classList.toggle('on', n===name);
+    document.getElementById('pane-'+n).classList.toggle('on', n===name);
+  });
 }
-drawQR(PATIENT_URL);
+
+function makeCopyBtn(text) {
+  return `<button class="copy-btn" onclick="copyText(\`${text.replace(/`/g,'\\`')}\`)">복사</button>`;
+}
+
+function copyText(text) {
+  navigator.clipboard.writeText(text).then(() => {
+    alert('복사됐어요!');
+  });
+}
+
+function cardHTML(p, idx, isWaiting) {
+  const memoHTML = p.symptom
+    ? `<div class="memo"><span class="memo-text">${p.symptom}</span>${makeCopyBtn(p.symptom)}</div>` : '';
+  const actionBtn = isWaiting
+    ? `<button class="done-btn" onclick="act(${p.id},'done')">완료 ✓</button>`
+    : `<button class="undo-btn" onclick="act(${p.id},'undone')">취소</button>`;
+  const areaTag = p.area ? `<span class="tag tag-area">${p.area}</span>` : '';
+  const durTag = p.duration ? `<span class="tag tag-dur">${p.duration}</span>` : '';
+  return `
+    <div class="card${p.status==='done'?' done':''} new" data-id="${p.id}">
+      <div class="num">${isWaiting ? idx+1 : '✓'}</div>
+      <div class="info">
+        <div class="name-row">
+          <span class="pname">${p.name}</span>
+          ${areaTag}${durTag}
+          <span class="ptime">${p.time}</span>
+        </div>
+        ${memoHTML}
+      </div>
+      <div class="actions">${actionBtn}</div>
+    </div>`;
+}
 
 function render(id, list, isWaiting) {
   const el = document.getElementById(id);
   if (!list.length) {
     el.innerHTML = isWaiting
       ? '<div class="empty"><div class="eic">🪑</div>대기 환자 없음</div>'
-      : '<div class="empty" style="padding:16px"><div class="eic" style="font-size:20px">—</div></div>';
+      : '<div class="empty" style="padding:16px 20px"><div class="eic" style="font-size:18px">—</div></div>';
     return;
   }
-  const emptyEl = el.querySelector('.empty');
-  if (emptyEl) emptyEl.remove();
+  // 스마트 업데이트
+  const existing = new Set([...el.querySelectorAll('[data-id]')].map(c => Number(c.dataset.id)));
+  const incoming = new Set(list.map(p => p.id));
+  // 삭제
+  el.querySelectorAll('[data-id]').forEach(c => { if (!incoming.has(Number(c.dataset.id))) c.remove(); });
+  // 빈 div 제거
+  el.querySelector('.empty')?.remove();
+  // 추가/업데이트
   list.forEach((p, i) => {
-    const ex = el.querySelector('[data-id="'+p.id+'"]');
+    const ex = el.querySelector(`[data-id="${p.id}"]`);
     if (ex) {
       ex.querySelector('.num').textContent = isWaiting ? i+1 : '✓';
       ex.classList.toggle('done', p.status==='done');
-      return;
+    } else {
+      el.insertAdjacentHTML('beforeend', cardHTML(p, i, isWaiting));
     }
-    const c = document.createElement('div');
-    c.className = 'card new'+(p.status==='done'?' done':'');
-    c.dataset.id = p.id;
-    c.innerHTML =
-      '<div class="num">'+(isWaiting?i+1:'✓')+'</div>'+
-      '<div class="info"><div class="nrow">'+
-        '<span class="pname">'+p.name+'</span>'+
-        (p.area?'<span class="tag ta">'+p.area+'</span>':'')+
-        (p.duration?'<span class="tag td">'+p.duration+'</span>':'')+
-        '<span class="pt">'+p.time+'</span>'+
-      '</div>'+(p.symptom?'<div class="pmemo">'+p.symptom+'</div>':'')+
-      '</div>'+
-      (p.status==='waiting'
-        ?'<button class="dbtn" onclick="act('+p.id+`,\'done\')">완료</button>`
-        :`<button class="dbtn undo" onclick="act(`+p.id+`,'undone')">취소</button>`);
-    el.appendChild(c);
-  });
-  el.querySelectorAll('[data-id]').forEach(c => {
-    if (!list.find(p => p.id===Number(c.dataset.id))) c.remove();
   });
 }
 
@@ -175,18 +216,20 @@ async function act(id, type) {
 async function load() {
   try {
     const data = await (await fetch('/list')).json();
-    const w = data.filter(p=>p.status==='waiting');
-    const d = data.filter(p=>p.status==='done');
+    const w = data.filter(p => p.status==='waiting');
+    const d = data.filter(p => p.status==='done');
     document.getElementById('wcount').textContent = w.length;
+    document.getElementById('w-cnt').textContent = w.length;
+    document.getElementById('d-cnt').textContent = d.length;
     render('wlist', w, true);
     render('dlist', d, false);
   } catch(e) {}
 }
 
 setInterval(() => {
-  document.getElementById('clock').textContent = new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  document.getElementById('clock').textContent =
+    new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
 }, 1000);
-document.getElementById('clock').textContent = new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
 
 load();
 setInterval(load, 2000);
